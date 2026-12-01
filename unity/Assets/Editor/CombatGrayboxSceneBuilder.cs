@@ -52,7 +52,12 @@ namespace SaintSeiya.Game.Editor
             skillControllerSerialized.ApplyModifiedPropertiesWithoutUndo();
 
             var dummy = CreateFighter("TrainingDummy", new Vector3(2.5f, 1f, 0f), dummyMaterial, false);
+            dummy.transform.rotation = Quaternion.LookRotation(Vector3.left, Vector3.up);
             dummy.GetComponent<CombatantRuntimeBehaviour>().name = "DummyCombatant";
+            var dummyAi = dummy.AddComponent<TrainingDummyAI>();
+            var dummyAiSerialized = new SerializedObject(dummyAi);
+            dummyAiSerialized.FindProperty("target").objectReferenceValue = player.transform;
+            dummyAiSerialized.ApplyModifiedPropertiesWithoutUndo();
 
             var cameraObject = new GameObject("Main Camera");
             cameraObject.tag = "MainCamera";
@@ -75,7 +80,7 @@ namespace SaintSeiya.Game.Editor
             AssetDatabase.Refresh();
 
             EditorUtility.DisplayDialog("Combat Graybox Created",
-                "Created a local prototype scene. Move with WASD/arrows, jump with Space, dodge with Left Shift, guard with Left Ctrl, attack with J, and use training skill slots with 1-8. Skill data is placeholder graybox data, not official character skills.",
+                "Created a local prototype scene. Move with WASD/arrows, jump with Space, dodge with Left Shift, guard with Left Ctrl, attack with J, use training skill slots with 1-8, and face an enemy dummy that chases and telegraphs its attacks. Skill data is placeholder graybox data, not official character skills.",
                 "OK");
         }
 
