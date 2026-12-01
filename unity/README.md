@@ -16,9 +16,17 @@
 
 首次打开时 Unity Package Manager 需要解析并缓存工程依赖；完成后运行时不依赖网络。离线构建前应保留 Unity Editor、平台模块和 Package Cache。
 
-## 当前阶段
+## 当前阶段（2026-12-01）
 
-此提交仅建立最小工程骨架和数据定义，不包含可玩的完整关卡、角色模型、圣衣模型、动作、技能特效或 146 职业正式数据。不得把空目录或 ScriptableObject 类型定义视为已交付游戏内容。
+Unity 工程已从最小骨架推进到战斗垂直切片基础层，已提交：
+- 战斗角色运行时状态、物理/魔法/真实伤害、格挡、暴击、控制状态计时。
+- 技能 ScriptableObject、8 槽技能配置校验、技能冷却/资源消耗和自建连招序列运行时。
+- 离线多槽 JSON 存档服务、旧档备份和损坏主档回退。
+- 横版角色移动脚本，内置键盘/手柄默认输入，并预留触屏输入桥接方法。
+- 灰盒训练攻击、训练假人，以及可在 Unity 菜单生成测试场景的 Editor 工具。
+- EditMode 自动化测试代码。
+
+这仍不是完整游戏：尚无正式人物/圣衣模型、动作、技能特效、正式职业 roster、完整连招 UI、剧情关卡或 Android 真机验收。灰盒场景生成器尚未在 Unity Editor 中运行；测试代码也尚未执行。
 
 职业名单与技能数据必须从项目文档 v1.4 权威原文导入；缺少原文时不生成虚构条目。
 
@@ -36,6 +44,12 @@
 ## 免费官方包候选
 
 按功能逐项启用，避免不必要依赖：Input System（触控/手柄输入）、Cinemachine（镜头）、AI Navigation（NPC 寻路）、Animation Rigging（骨骼约束）、Addressables（资源分组与本地加载）、Timeline（剧情演出）、ProBuilder（灰盒关卡）。这些包由 Unity Package Manager 分发；具体版本必须以当前 Editor 对应的 Package Manager 兼容列表为准。
+
+## 生成灰盒战斗场景
+
+在 Unity Editor 打开工程后，选择菜单：Saint Seiya → Build Combat Graybox Scene。工具会在 Assets/Scenes/Combat 下生成独立灰盒场景，并加入 Build Settings。默认操作：WASD/方向键移动、Space 跳跃、Left Shift 闪避、Left Ctrl 格挡、J 普攻；手柄支持左摇杆、南键跳跃、东键闪避、左肩键格挡、西键普攻。移动端 UI 将通过 SideViewCharacterMotor 的触屏桥接方法接入。
+
+灰盒胶囊和训练假人只用于验证输入、移动、伤害与控制流程，不是最终角色模型或美术验收资产。
 
 ## 质量门槛
 
