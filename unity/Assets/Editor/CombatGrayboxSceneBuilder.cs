@@ -1,5 +1,6 @@
 using System.IO;
 using SaintSeiya.Game.Combat;
+using SaintSeiya.Game.Core;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -38,6 +39,7 @@ namespace SaintSeiya.Game.Editor
             floor.GetComponent<Renderer>().sharedMaterial = floorMaterial;
 
             var player = CreateFighter("Player_Pegasus_Prototype", new Vector3(-3f, 1f, 0f), playerMaterial, true);
+            player.transform.rotation = Quaternion.LookRotation(Vector3.right, Vector3.up);
             player.GetComponent<CombatantRuntimeBehaviour>().name = "PlayerCombatant";
 
             var dummy = CreateFighter("TrainingDummy", new Vector3(2.5f, 1f, 0f), dummyMaterial, false);
