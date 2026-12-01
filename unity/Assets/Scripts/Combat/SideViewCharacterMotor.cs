@@ -106,7 +106,9 @@ namespace SaintSeiya.Game.Combat
                 || (!combatant.IsDead && combatant.ControlState == CombatControlState.Normal);
             Vector2 actionMove = canAct && MoveInput != null
                 ? MoveInput.ReadValue<Vector2>() : Vector2.zero;
-            float horizontalInput = Mathf.Abs(touchMove) > 0.01f ? touchMove : actionMove.x;
+            float horizontalInput = canAct
+                ? (Mathf.Abs(touchMove) > 0.01f ? touchMove : actionMove.x)
+                : 0f;
 
             if (Mathf.Abs(horizontalInput) > 0.01f && dodgeTimeRemaining <= 0f)
             {
@@ -156,11 +158,13 @@ namespace SaintSeiya.Game.Combat
 
         private void SetGuard(bool guarded)
         {
-            if (guardHeld == guarded)
+            bool effectiveGuard = guarded && combatant != null && !combatant.IsDead
+                && combatant.ControlState == CombatControlState.Normal;
+            if (guardHeld == effectiveGuard)
                 return;
-            guardHeld = guarded;
+            guardHeld = effectiveGuard;
             if (combatant != null)
-                combatant.SetGuarding(guarded);
+                combatant.SetGuarding(effectiveGuard);
             GuardChanged?.Invoke();
         }
 
