@@ -99,8 +99,7 @@ namespace SaintSeiya.Game.Combat
 
         public void SetGuarding(bool guarding)
         {
-            IsGuarding = guarding && !IsDead && ControlState != CombatControlState.Knockdown
-                && ControlState != CombatControlState.Airborne;
+            IsGuarding = guarding && !IsDead && ControlState == CombatControlState.Normal;
         }
 
         public void ApplyControl(CombatControlState state, float durationSeconds)
