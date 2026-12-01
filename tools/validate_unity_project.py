@@ -61,6 +61,7 @@ def main() -> None:
         "Assets/Scripts/Combat/SideViewCharacterMotor.cs",
         "Assets/Scripts/Combat/CombatantRuntimeBehaviour.cs",
         "Assets/Scripts/Combat/TrainingAttackController.cs",
+        "Assets/Scripts/Combat/TrainingDummyAI.cs",
         "Assets/Scripts/Skills/SkillDefinition.cs",
         "Assets/Scripts/Skills/SkillSlotRuntime.cs",
         "Assets/Scripts/Skills/CombatSkillController.cs",
