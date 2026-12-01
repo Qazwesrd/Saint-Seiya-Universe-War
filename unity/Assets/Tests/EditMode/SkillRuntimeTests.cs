@@ -58,6 +58,19 @@ namespace SaintSeiya.Game.Tests
         }
 
         [Test]
+        public void SkillSlotRejectsActivationDuringCrowdControl()
+        {
+            var skill = CreateSkill("skill_stun_test", 5f, 1f);
+            var owner = new CombatantRuntime("owner", Stats());
+            owner.ApplyControl(CombatControlState.HitStun, 1f);
+            var slot = new SkillSlotRuntime("skill_stun_test");
+
+            Assert.IsFalse(slot.TryStart(skill, owner));
+            Assert.AreEqual(50, owner.Cosmo);
+            Object.DestroyImmediate(skill);
+        }
+
+        [Test]
         public void ComboRuntimeRequiresOrderedSkillsWithinWindow()
         {
             var first = CreateSkill("skill_first", 0f, 0f);
