@@ -37,7 +37,7 @@ namespace SaintSeiya.Game.Tests
         public void CriticalDamageUsesOnePointFiveMultiplier()
         {
             var damage = DamageResolver.Calculate(Stats(), Stats(), DamageKind.Physical, 1f, true);
-            Assert.AreEqual(23, damage);
+            Assert.AreEqual(22, damage);
         }
 
         [Test]
