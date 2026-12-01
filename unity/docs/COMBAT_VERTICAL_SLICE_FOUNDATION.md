@@ -10,9 +10,10 @@
 - Assets/Scripts/Combat/CombatRuntime.cs：物理、魔法、真实伤害类型；生命、小宇宙、体力、防御、格挡、死亡；受击硬直、击倒、浮空、破防状态计时。
 - Assets/Scripts/Combat/SideViewCharacterMotor.cs：横版 3D 平面移动、跳跃、闪避、格挡；内置键盘/手柄输入，公开触屏输入桥接方法。
 - Assets/Scripts/Combat/CombatantRuntimeBehaviour.cs：将纯运行时战斗状态绑定到 Unity GameObject。
-- Assets/Scripts/Combat/TrainingAttackController.cs：灰盒近战命中检测和训练假人伤害反馈。
-- Assets/Editor/CombatGrayboxSceneBuilder.cs：Unity 菜单生成训练场景、玩家、假人、地面、相机和测试材质。
-- Assets/Scripts/Skills/SkillSlotRuntime.cs：单技能槽冷却与小宇宙扣除；拦截资源不足、死亡角色、冷却中和 ID 不匹配的释放请求。
+- Assets/Scripts/Combat/TrainingAttackController.cs：灰盒近战命中检测和训练假人伤害反馈，并公开触屏普攻入口。
+- Assets/Editor/CombatGrayboxSceneBuilder.cs：Unity 菜单生成训练场景、玩家、假人、地面、相机、测试材质和 8 个占位训练技能资产。
+- Assets/Scripts/Skills/SkillSlotRuntime.cs：单技能槽冷却与小宇宙扣除；拦截资源不足、死亡/受控角色、冷却中和 ID 不匹配的释放请求。
+- Assets/Scripts/Skills/CombatSkillController.cs：8 槽技能按键触发、冷却推进、资源消耗、物理/魔法伤害和控制效果应用。
 - Assets/Scripts/Skills/SkillLoadoutDefinition.cs：固定 8 槽技能配置与重复技能 ID 校验。
 - Assets/Scripts/Skills/ComboSequenceDefinition.cs：玩家自建连招序列、输入窗口、步骤顺序校验与超时重置。
 
@@ -23,7 +24,7 @@
 
 ## 设计约束与待办
 
-- 这些是系统基础，不代表已完成角色移动、动画、碰撞、命中盒、连招编辑器、技能特效或 Boss 战。
+- 这些是系统基础，不代表已完成正式角色动画、动画事件命中盒、连招编辑器、技能特效或 Boss 战。灰盒训练技能只是测试占位数据，不能作为 v1.4 正式技能名单。
 - 职业名单、技能名称和数值不在此处虚构；必须从 v1.4 权威 roster/技能原文导入。
 - DamageResolver 负责基础伤害估算；CombatantRuntime.ReceiveDamage 负责防御与格挡结算。调用方不得重复扣防。
 - SkillSlotRuntime 当前将 SkillDefinition.ResourceCost 解释为小宇宙消耗；后续需依据 v1.4 技能资源规则扩展为多资源类型。
