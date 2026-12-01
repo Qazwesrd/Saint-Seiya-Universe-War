@@ -173,7 +173,11 @@ namespace SaintSeiya.Game.Combat
                 .With("Down", "<Keyboard>/s")
                 .With("Left", "<Keyboard>/a")
                 .With("Right", "<Keyboard>/d");
-            fallbackMove.AddBinding("<Keyboard>/arrowKeys");
+            fallbackMove.AddCompositeBinding("2DVector")
+                .With("Up", "<Keyboard>/upArrow")
+                .With("Down", "<Keyboard>/downArrow")
+                .With("Left", "<Keyboard>/leftArrow")
+                .With("Right", "<Keyboard>/rightArrow");
             fallbackMove.AddBinding("<Gamepad>/leftStick");
 
             fallbackJump = fallbackMap.AddAction("Jump", InputActionType.Button);
