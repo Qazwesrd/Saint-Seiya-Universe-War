@@ -8,7 +8,7 @@ namespace SaintSeiya.Game.Combat
     [RequireComponent(typeof(CharacterController))]
     public sealed class SideViewCharacterMotor : MonoBehaviour
     {
-        [Header("Input Actions")]
+        [Header("Optional custom Input Actions; built-in keyboard/gamepad defaults are used when empty")]
         [SerializeField] private InputActionReference moveAction;
         [SerializeField] private InputActionReference jumpAction;
         [SerializeField] private InputActionReference dodgeAction;
@@ -27,44 +27,70 @@ namespace SaintSeiya.Game.Combat
 
         private CharacterController controller;
         private CombatantRuntime combatant;
+        private InputActionMap fallbackMap;
+        private InputAction fallbackMove;
+        private InputAction fallbackJump;
+        private InputAction fallbackDodge;
+        private InputAction fallbackGuard;
         private float verticalVelocity;
         private float dodgeTimeRemaining;
         private float dodgeCooldownRemaining;
         private float dodgeDirection = 1f;
         private float facingDirection = 1f;
+        private float touchMove;
         private bool guardHeld;
 
         public event Action DodgeStarted;
         public event Action GuardChanged;
+
+        private InputAction MoveInput => moveAction != null && moveAction.action != null ? moveAction.action : fallbackMove;
+        private InputAction JumpInput => jumpAction != null && jumpAction.action != null ? jumpAction.action : fallbackJump;
+        private InputAction DodgeInput => dodgeAction != null && dodgeAction.action != null ? dodgeAction.action : fallbackDodge;
+        private InputAction GuardInput => guardAction != null && guardAction.action != null ? guardAction.action : fallbackGuard;
 
         public void BindCombatant(CombatantRuntime runtime)
         {
             combatant = runtime;
             if (combatant == null || combatant.IsDead)
                 SetGuard(false);
+            else if (guardHeld)
+                combatant.SetGuarding(true);
         }
+
+        // These methods are the bridge for future on-screen mobile controls.
+        public void SetTouchMove(float horizontal) => touchMove = Mathf.Clamp(horizontal, -1f, 1f);
+        public void TouchJump() => TryJump();
+        public void TouchDodge() => TryDodge();
+        public void TouchGuard(bool pressed) => SetGuard(pressed);
 
         private void Awake()
         {
             controller = GetComponent<CharacterController>();
+            CreateFallbackActions();
         }
 
         private void OnEnable()
         {
-            EnableAction(moveAction);
-            Subscribe(jumpAction, OnJump);
-            Subscribe(dodgeAction, OnDodge);
-            Subscribe(guardAction, OnGuardStarted, OnGuardCanceled);
+            EnableAction(MoveInput);
+            Subscribe(JumpInput, OnJump);
+            Subscribe(DodgeInput, OnDodge);
+            Subscribe(GuardInput, OnGuardStarted, OnGuardCanceled);
         }
 
         private void OnDisable()
         {
-            Unsubscribe(jumpAction, OnJump);
-            Unsubscribe(dodgeAction, OnDodge);
-            Unsubscribe(guardAction, OnGuardStarted, OnGuardCanceled);
-            DisableAction(moveAction);
+            Unsubscribe(JumpInput, OnJump);
+            Unsubscribe(DodgeInput, OnDodge);
+            Unsubscribe(GuardInput, OnGuardStarted, OnGuardCanceled);
+            DisableAction(MoveInput);
             SetGuard(false);
             dodgeTimeRemaining = 0f;
+        }
+
+        private void OnDestroy()
+        {
+            if (fallbackMap != null)
+                fallbackMap.Dispose();
         }
 
         private void Update()
@@ -78,12 +104,13 @@ namespace SaintSeiya.Game.Combat
 
             bool canAct = combatant == null
                 || (!combatant.IsDead && combatant.ControlState == CombatControlState.Normal);
-            Vector2 input = canAct && moveAction != null && moveAction.action != null
-                ? moveAction.action.ReadValue<Vector2>() : Vector2.zero;
+            Vector2 actionMove = canAct && MoveInput != null
+                ? MoveInput.ReadValue<Vector2>() : Vector2.zero;
+            float horizontalInput = Mathf.Abs(touchMove) > 0.01f ? touchMove : actionMove.x;
 
-            if (Mathf.Abs(input.x) > 0.01f && dodgeTimeRemaining <= 0f)
+            if (Mathf.Abs(horizontalInput) > 0.01f && dodgeTimeRemaining <= 0f)
             {
-                facingDirection = Mathf.Sign(input.x);
+                facingDirection = Mathf.Sign(horizontalInput);
                 transform.rotation = Quaternion.LookRotation(Vector3.right * facingDirection, Vector3.up);
             }
 
@@ -93,12 +120,16 @@ namespace SaintSeiya.Game.Combat
 
             float horizontalSpeed = dodgeTimeRemaining > 0f
                 ? dodgeDirection * dodgeSpeed
-                : input.x * moveSpeed;
-
+                : horizontalInput * moveSpeed;
             controller.Move(new Vector3(horizontalSpeed, verticalVelocity, 0f) * delta);
         }
 
-        private void OnJump(InputAction.CallbackContext context)
+        private void OnJump(InputAction.CallbackContext context) => TryJump();
+        private void OnDodge(InputAction.CallbackContext context) => TryDodge();
+        private void OnGuardStarted(InputAction.CallbackContext context) => SetGuard(true);
+        private void OnGuardCanceled(InputAction.CallbackContext context) => SetGuard(false);
+
+        private void TryJump()
         {
             if (combatant != null && (combatant.IsDead || combatant.ControlState != CombatControlState.Normal))
                 return;
@@ -106,7 +137,7 @@ namespace SaintSeiya.Game.Combat
                 verticalVelocity = Mathf.Sqrt(jumpHeight * 2f * gravity);
         }
 
-        private void OnDodge(InputAction.CallbackContext context)
+        private void TryDodge()
         {
             if (combatant == null || combatant.IsDead
                 || combatant.ControlState != CombatControlState.Normal
@@ -115,23 +146,12 @@ namespace SaintSeiya.Game.Combat
             if (!combatant.SpendStamina(dodgeStaminaCost))
                 return;
 
-            float inputDirection = moveAction != null && moveAction.action != null
-                ? moveAction.action.ReadValue<Vector2>().x : 0f;
-            dodgeDirection = Mathf.Abs(inputDirection) > 0.01f
-                ? Mathf.Sign(inputDirection) : facingDirection;
+            float inputDirection = MoveInput != null ? MoveInput.ReadValue<Vector2>().x : 0f;
+            dodgeDirection = Mathf.Abs(touchMove) > 0.01f ? Mathf.Sign(touchMove)
+                : Mathf.Abs(inputDirection) > 0.01f ? Mathf.Sign(inputDirection) : facingDirection;
             dodgeTimeRemaining = dodgeDuration;
             dodgeCooldownRemaining = dodgeCooldown;
             DodgeStarted?.Invoke();
-        }
-
-        private void OnGuardStarted(InputAction.CallbackContext context)
-        {
-            SetGuard(true);
-        }
-
-        private void OnGuardCanceled(InputAction.CallbackContext context)
-        {
-            SetGuard(false);
         }
 
         private void SetGuard(bool guarded)
@@ -144,52 +164,71 @@ namespace SaintSeiya.Game.Combat
             GuardChanged?.Invoke();
         }
 
-        private static void EnableAction(InputActionReference reference)
+        private void CreateFallbackActions()
         {
-            if (reference != null && reference.action != null)
-                reference.action.Enable();
+            fallbackMap = new InputActionMap("Player");
+            fallbackMove = fallbackMap.AddAction("Move", InputActionType.Value, expectedControlType: "Vector2");
+            fallbackMove.AddCompositeBinding("2DVector")
+                .With("Up", "<Keyboard>/w")
+                .With("Down", "<Keyboard>/s")
+                .With("Left", "<Keyboard>/a")
+                .With("Right", "<Keyboard>/d");
+            fallbackMove.AddBinding("<Keyboard>/arrowKeys");
+            fallbackMove.AddBinding("<Gamepad>/leftStick");
+
+            fallbackJump = fallbackMap.AddAction("Jump", InputActionType.Button);
+            fallbackJump.AddBinding("<Keyboard>/space");
+            fallbackJump.AddBinding("<Gamepad>/buttonSouth");
+
+            fallbackDodge = fallbackMap.AddAction("Dodge", InputActionType.Button);
+            fallbackDodge.AddBinding("<Keyboard>/leftShift");
+            fallbackDodge.AddBinding("<Gamepad>/buttonEast");
+
+            fallbackGuard = fallbackMap.AddAction("Guard", InputActionType.Button);
+            fallbackGuard.AddBinding("<Keyboard>/leftCtrl");
+            fallbackGuard.AddBinding("<Gamepad>/leftShoulder");
         }
 
-        private static void DisableAction(InputActionReference reference)
+        private static void EnableAction(InputAction action)
         {
-            if (reference != null && reference.action != null)
-                reference.action.Disable();
+            if (action != null) action.Enable();
         }
 
-        private static void Subscribe(InputActionReference reference, Action<InputAction.CallbackContext> performed)
+        private static void DisableAction(InputAction action)
         {
-            if (reference == null || reference.action == null)
-                return;
-            reference.action.performed += performed;
-            reference.action.Enable();
+            if (action != null) action.Disable();
         }
 
-        private static void Subscribe(InputActionReference reference,
+        private static void Subscribe(InputAction action, Action<InputAction.CallbackContext> performed)
+        {
+            if (action == null) return;
+            action.performed += performed;
+            action.Enable();
+        }
+
+        private static void Subscribe(InputAction action,
             Action<InputAction.CallbackContext> started, Action<InputAction.CallbackContext> canceled)
         {
-            if (reference == null || reference.action == null)
-                return;
-            reference.action.started += started;
-            reference.action.canceled += canceled;
-            reference.action.Enable();
+            if (action == null) return;
+            action.started += started;
+            action.canceled += canceled;
+            action.Enable();
         }
 
-        private static void Unsubscribe(InputActionReference reference, Action<InputAction.CallbackContext> performed)
+        private static void Unsubscribe(InputAction action, Action<InputAction.CallbackContext> performed)
         {
-            if (reference == null || reference.action == null)
-                return;
-            reference.action.performed -= performed;
-            reference.action.Disable();
+            if (action == null) return;
+            action.performed -= performed;
+            action.Disable();
         }
 
-        private static void Unsubscribe(InputActionReference reference,
+        private static void Unsubscribe(InputAction action,
             Action<InputAction.CallbackContext> started, Action<InputAction.CallbackContext> canceled)
         {
-            if (reference == null || reference.action == null)
-                return;
-            reference.action.started -= started;
-            reference.action.canceled -= canceled;
-            reference.action.Disable();
+            if (action == null) return;
+            action.started -= started;
+            action.canceled -= canceled;
+            action.Disable();
         }
     }
 }
