@@ -42,10 +42,15 @@ namespace SaintSeiya.Game.Combat
             if (string.IsNullOrWhiteSpace(stableId))
                 throw new ArgumentException("Combatant ID is required.", nameof(stableId));
             StableId = stableId.Trim();
-            Stats = stats;
-            Stats.maxHealth = Mathf.Max(1, Stats.maxHealth);
-            Stats.maxCosmo = Mathf.Max(0, Stats.maxCosmo);
-            Stats.maxStamina = Mathf.Max(0, Stats.maxStamina);
+            var normalizedStats = stats;
+            normalizedStats.maxHealth = Mathf.Max(1, normalizedStats.maxHealth);
+            normalizedStats.maxCosmo = Mathf.Max(0, normalizedStats.maxCosmo);
+            normalizedStats.maxStamina = Mathf.Max(0, normalizedStats.maxStamina);
+            normalizedStats.physicalAttack = Mathf.Max(0, normalizedStats.physicalAttack);
+            normalizedStats.physicalDefense = Mathf.Max(0, normalizedStats.physicalDefense);
+            normalizedStats.magicalAttack = Mathf.Max(0, normalizedStats.magicalAttack);
+            normalizedStats.magicalDefense = Mathf.Max(0, normalizedStats.magicalDefense);
+            Stats = normalizedStats;
             Health = Stats.maxHealth;
             Cosmo = Stats.maxCosmo;
             Stamina = Stats.maxStamina;
@@ -116,18 +121,14 @@ namespace SaintSeiya.Game.Combat
 
     public static class DamageResolver
     {
-        public static int Calculate(CombatStats attacker, CombatStats defender, DamageKind kind, float powerRatio, bool isCritical = false)
+        /// <summary>Returns raw attack power before target defense, guard, and critical-hit modifiers.</summary>
+        public static int CalculateRaw(CombatStats attacker, DamageKind kind, float powerRatio)
         {
             if (powerRatio <= 0f) return 0;
             int attack = kind == DamageKind.Physical ? attacker.physicalAttack
-                : kind == DamageKind.Magical ? attacker.magicalAttack : 0;
-            int defense = kind == DamageKind.Physical ? defender.physicalDefense
-                : kind == DamageKind.Magical ? defender.magicalDefense : 0;
-            float raw = kind == DamageKind.True
-                ? Mathf.Max(1, attacker.physicalAttack + attacker.magicalAttack) * powerRatio
-                : Mathf.Max(1, attack - defense) * powerRatio;
-            if (isCritical) raw *= 1.5f;
-            return Mathf.Max(1, Mathf.RoundToInt(raw));
+                : kind == DamageKind.Magical ? attacker.magicalAttack
+                : attacker.physicalAttack + attacker.magicalAttack;
+            return Mathf.Max(1, Mathf.RoundToInt(Mathf.Max(1, attack) * powerRatio));
         }
     }
 }
