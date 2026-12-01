@@ -1,0 +1,18 @@
+{
+  "name": "SaintSeiya.Game.Editor",
+  "rootNamespace": "SaintSeiya.Game.Editor",
+  "references": [
+    "SaintSeiya.Game"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}
