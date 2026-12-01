@@ -1,0 +1,30 @@
+name: Unity static validation
+
+on:
+  push:
+    branches:
+      - migration/unity-urp-v1.4-assessment
+    paths:
+      - "unity/**"
+      - "tools/validate_unity_project.py"
+      - ".github/workflows/unity-static-validation.yml"
+  pull_request:
+    branches:
+      - migration/unity-urp-v1.4-assessment
+    paths:
+      - "unity/**"
+      - "tools/validate_unity_project.py"
+      - ".github/workflows/unity-static-validation.yml"
+
+jobs:
+  project-structure:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate Unity project structure
+        run: python tools/validate_unity_project.py
