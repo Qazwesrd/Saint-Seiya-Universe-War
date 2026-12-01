@@ -22,22 +22,26 @@ namespace SaintSeiya.Game.Tests
         [Test]
         public void PhysicalDamageSubtractsDefense()
         {
-            var damage = DamageResolver.Calculate(Stats(), Stats(), DamageKind.Physical, 1f);
-            Assert.AreEqual(15, damage);
+            var rawDamage = DamageResolver.CalculateRaw(Stats(), DamageKind.Physical, 1f);
+            var target = new CombatantRuntime("target", Stats());
+            Assert.AreEqual(20, rawDamage);
+            Assert.AreEqual(15, target.ReceiveDamage(rawDamage, DamageKind.Physical));
         }
 
         [Test]
         public void TrueDamageIgnoresDefense()
         {
-            var damage = DamageResolver.Calculate(Stats(), Stats(), DamageKind.True, 1f);
-            Assert.AreEqual(50, damage);
+            var rawDamage = DamageResolver.CalculateRaw(Stats(), DamageKind.True, 1f);
+            var target = new CombatantRuntime("target", Stats());
+            Assert.AreEqual(50, rawDamage);
+            Assert.AreEqual(50, target.ReceiveDamage(rawDamage, DamageKind.True));
         }
 
         [Test]
         public void CriticalDamageUsesOnePointFiveMultiplier()
         {
-            var damage = DamageResolver.Calculate(Stats(), Stats(), DamageKind.Physical, 1f, true);
-            Assert.AreEqual(22, damage);
+            var target = new CombatantRuntime("target", Stats());
+            Assert.AreEqual(22, target.ReceiveDamage(20, DamageKind.Physical, true));
         }
 
         [Test]
