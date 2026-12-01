@@ -2,6 +2,10 @@
 
 ## 本次新增
 
+- Assets/Scripts/Save/LocalSaveService.cs：离线多槽 JSON 保存、槽位 ID 安全校验、旧档备份和主档损坏回退。
+- Assets/Tests/EditMode/CombatRuntimeTests.cs：战斗伤害、格挡、死亡、控制状态和资源测试。
+- Assets/Tests/EditMode/LocalSaveServiceTests.cs：存档往返、路径穿越拦截、未知槽位和备份恢复测试。
+
 - Assets/Scripts/Combat/CombatRuntime.cs：物理、魔法、真实伤害类型；生命、小宇宙、体力、防御、格挡、死亡；受击硬直、击倒、浮空、破防状态计时。
 - Assets/Scripts/Skills/SkillSlotRuntime.cs：单技能槽冷却与小宇宙扣除；拦截资源不足、死亡角色、冷却中和 ID 不匹配的释放请求。
 
@@ -17,6 +21,10 @@
 - DamageResolver 负责基础伤害估算；CombatantRuntime.ReceiveDamage 负责防御与格挡结算。调用方不得重复扣防。
 - SkillSlotRuntime 当前将 SkillDefinition.ResourceCost 解释为小宇宙消耗；后续需依据 v1.4 技能资源规则扩展为多资源类型。
 - 当前数值规则是可测试的初始实现，需与 v1.4 原文逐项对齐后再冻结。
+
+## 当前验证状态
+
+测试代码已加入 Unity EditMode 测试程序集，但尚未在 Unity Editor/Batchmode 中执行。此处只能确认代码已提交，不能报告测试通过或 Android 构建成功。
 
 ## 后续工作
 
