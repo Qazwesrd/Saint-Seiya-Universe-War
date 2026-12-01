@@ -12,6 +12,11 @@ namespace SaintSeiya.Game.Save
     {
         private readonly string rootDirectory;
 
+        public LocalSaveService()
+            : this(Path.Combine(UnityEngine.Application.persistentDataPath, "SaintSeiyaUniverseWar", "Saves"))
+        {
+        }
+
         public LocalSaveService(string directoryPath)
         {
             if (string.IsNullOrWhiteSpace(directoryPath))
