@@ -88,7 +88,10 @@ namespace SaintSeiya.Game.Skills
             ComboStep step = definition.GetStep(nextStepIndex);
             if (step == null || step.Skill == null
                 || !string.Equals(step.Skill.StableId, skillId, StringComparison.Ordinal))
+            {
+                Reset();
                 return false;
+            }
 
             nextStepIndex++;
             if (nextStepIndex >= definition.StepCount)

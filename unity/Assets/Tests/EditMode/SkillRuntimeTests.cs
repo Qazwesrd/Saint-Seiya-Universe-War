@@ -97,6 +97,30 @@ namespace SaintSeiya.Game.Tests
         }
 
         [Test]
+        public void ComboRuntimeResetsWhenTheWrongSkillIsPressed()
+        {
+            var first = CreateSkill("skill_first", 0f, 0f);
+            var second = CreateSkill("skill_second", 0f, 0f);
+            var stepOne = new ComboStep();
+            var stepTwo = new ComboStep();
+            SetField(stepOne, "skill", first);
+            SetField(stepTwo, "skill", second);
+            var combo = ScriptableObject.CreateInstance<ComboSequenceDefinition>();
+            SetField(combo, "stableId", "combo_wrong_input");
+            SetField(combo, "steps", new[] { stepOne, stepTwo });
+
+            var runtime = new ComboSequenceRuntime(combo);
+            Assert.IsTrue(runtime.TryAdvance("skill_first"));
+            Assert.IsFalse(runtime.TryAdvance("skill_wrong"));
+            Assert.AreEqual(0, runtime.NextStepIndex);
+            Assert.IsFalse(runtime.IsComplete);
+
+            Object.DestroyImmediate(combo);
+            Object.DestroyImmediate(first);
+            Object.DestroyImmediate(second);
+        }
+
+        [Test]
         public void ComboRuntimeResetsAfterInputWindowExpires()
         {
             var first = CreateSkill("skill_first", 0f, 0f);

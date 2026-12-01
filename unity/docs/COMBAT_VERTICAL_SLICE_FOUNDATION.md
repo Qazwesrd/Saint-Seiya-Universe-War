@@ -10,9 +10,9 @@
 - `Assets/Scripts/Combat/TrainingDummyAI.cs`：训练敌人追击、面向目标、攻击前摇、冷却和统一伤害结算；死亡或受控时取消待执行攻击。
 - `Assets/Scripts/Skills/SkillDefinition.cs`：技能 ScriptableObject 数据契约。
 - `Assets/Scripts/Skills/SkillSlotRuntime.cs`：单技能槽冷却与小宇宙扣除；拦截资源不足、死亡/受控角色、冷却中和 ID 不匹配的释放请求。
-- `Assets/Scripts/Skills/CombatSkillController.cs`：8 槽技能按键触发、冷却推进、资源消耗、暴击和统一命中结算。
+- `Assets/Scripts/Skills/CombatSkillController.cs`：8 槽技能按键触发、冷却推进、资源消耗、暴击和统一命中结算；可绑定玩家配置的连招定义，向 HUD 层广播步骤进度。
 - `Assets/Scripts/Skills/SkillLoadoutDefinition.cs`：固定 8 槽技能配置与重复技能 ID 校验。
-- `Assets/Scripts/Skills/ComboSequenceDefinition.cs`：玩家自建连招序列、输入窗口、步骤顺序校验与超时重置。
+- `Assets/Scripts/Skills/ComboSequenceDefinition.cs`：玩家自建连招序列、输入窗口、步骤顺序校验、错误输入重置与超时重置。
 - `Assets/Scripts/Save/LocalSaveService.cs`：离线多槽 JSON 保存、槽位 ID 安全校验、旧档备份和主档损坏回退。
 - `Assets/Editor/CombatGrayboxSceneBuilder.cs`：Unity 菜单生成训练场景、玩家、假人、地面、相机、测试材质和 8 个占位训练技能资产。
 - EditMode 测试覆盖战斗伤害、格挡、死亡、控制优先级、统一命中管线、资源/冷却与连招顺序/超时。

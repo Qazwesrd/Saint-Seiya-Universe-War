@@ -93,6 +93,10 @@ def main() -> None:
         if "CombatHitResolver.Apply" not in source:
             fail(f"{relative_path} must use the shared CombatHitResolver pipeline.")
 
+    skill_controller = (UNITY / "Assets/Scripts/Skills/CombatSkillController.cs").read_text(encoding="utf-8")
+    if "ComboSequenceRuntime" not in skill_controller or "ComboProgressChanged" not in skill_controller:
+        fail("CombatSkillController must expose combo runtime progress to the HUD layer.")
+
     print("Unity project structure validation passed.")
     print("Pinned editor: 6000.0.86f1; URP 17.0.4; Input System 1.14.2.")
     print("Runtime, Editor, and EditMode test assemblies are present.")

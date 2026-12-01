@@ -13,6 +13,7 @@ namespace SaintSeiya.Game.Skills
     public sealed class CombatSkillController : MonoBehaviour
     {
         [SerializeField] private SkillLoadoutDefinition loadout;
+        [SerializeField] private ComboSequenceDefinition comboSequence;
         [SerializeField, Min(0.1f)] private float hitRange = 1.6f;
         [SerializeField, Min(0.1f)] private float hitRadius = 0.85f;
         [SerializeField, Min(0f)] private float hitHeight = 0.9f;
@@ -22,15 +23,23 @@ namespace SaintSeiya.Game.Skills
 
         private readonly SkillSlotRuntime[] slots = new SkillSlotRuntime[SkillLoadoutDefinition.SlotCount];
         private CombatantRuntimeBehaviour owner;
+        private ComboSequenceRuntime comboRuntime;
         private System.Random random;
+
+        public int ComboStepIndex => comboRuntime == null ? 0 : comboRuntime.NextStepIndex;
+        public int ComboStepCount => comboSequence == null ? 0 : comboSequence.StepCount;
+        public bool IsComboComplete => comboRuntime != null && comboRuntime.IsComplete;
 
         public event Action<int, SkillDefinition> SkillStarted;
         public event Action<int, SkillDefinition, int> SkillHit;
+        public event Action<bool, int, int, bool> ComboProgressChanged;
 
         private void Awake()
         {
             owner = GetComponent<CombatantRuntimeBehaviour>();
             random = new System.Random();
+            if (comboSequence != null && comboSequence.Validate().Count == 0)
+                comboRuntime = new ComboSequenceRuntime(comboSequence);
             for (int i = 0; i < slots.Length; i++)
             {
                 SkillDefinition skill = loadout == null ? null : loadout.GetSlot(i);
@@ -42,6 +51,11 @@ namespace SaintSeiya.Game.Skills
         private void Update()
         {
             float delta = Time.deltaTime;
+            int previousComboStep = comboRuntime == null ? 0 : comboRuntime.NextStepIndex;
+            comboRuntime?.Tick(delta);
+            if (comboRuntime != null && previousComboStep != comboRuntime.NextStepIndex)
+                ComboProgressChanged?.Invoke(false, comboRuntime.NextStepIndex,
+                    comboSequence.StepCount, comboRuntime.IsComplete);
             for (int i = 0; i < slots.Length; i++)
                 slots[i]?.Tick(delta);
 
@@ -70,6 +84,15 @@ namespace SaintSeiya.Game.Skills
             SkillSlotRuntime slot = slots[index];
             if (skill == null || slot == null || !slot.TryStart(skill, owner.Runtime))
                 return false;
+
+            if (comboRuntime != null)
+            {
+                if (comboRuntime.IsComplete)
+                    comboRuntime.Reset();
+                bool accepted = comboRuntime.TryAdvance(skill.StableId);
+                ComboProgressChanged?.Invoke(accepted, comboRuntime.NextStepIndex,
+                    comboSequence.StepCount, comboRuntime.IsComplete);
+            }
 
             SkillStarted?.Invoke(index, skill);
             ExecuteHit(index, skill);
