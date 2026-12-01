@@ -1,6 +1,7 @@
 using System.IO;
 using SaintSeiya.Game.Combat;
 using SaintSeiya.Game.Core;
+using SaintSeiya.Game.Skills;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -20,6 +21,9 @@ namespace SaintSeiya.Game.Editor
             EnsureFolder("Assets/Art");
             EnsureFolder("Assets/Art/Materials");
             EnsureFolder("Assets/Art/Materials/Graybox");
+            EnsureFolder("Assets/Data");
+            EnsureFolder("Assets/Data/Prototype");
+            EnsureFolder("Assets/Data/Prototype/Skills");
 
             string scenePath = AssetDatabase.GenerateUniqueAssetPath(ScenePath);
             Material floorMaterial = CreateMaterial("Assets/Art/Materials/Graybox/Floor.mat", new Color(0.16f, 0.18f, 0.22f));
@@ -38,9 +42,14 @@ namespace SaintSeiya.Game.Editor
             floor.transform.localScale = new Vector3(20f, 1f, 3f);
             floor.GetComponent<Renderer>().sharedMaterial = floorMaterial;
 
+            SkillLoadoutDefinition trainingLoadout = CreateTrainingLoadout();
             var player = CreateFighter("Player_Pegasus_Prototype", new Vector3(-3f, 1f, 0f), playerMaterial, true);
             player.transform.rotation = Quaternion.LookRotation(Vector3.right, Vector3.up);
             player.GetComponent<CombatantRuntimeBehaviour>().name = "PlayerCombatant";
+            var skillController = player.AddComponent<CombatSkillController>();
+            var skillControllerSerialized = new SerializedObject(skillController);
+            skillControllerSerialized.FindProperty("loadout").objectReferenceValue = trainingLoadout;
+            skillControllerSerialized.ApplyModifiedPropertiesWithoutUndo();
 
             var dummy = CreateFighter("TrainingDummy", new Vector3(2.5f, 1f, 0f), dummyMaterial, false);
             dummy.GetComponent<CombatantRuntimeBehaviour>().name = "DummyCombatant";
@@ -66,7 +75,7 @@ namespace SaintSeiya.Game.Editor
             AssetDatabase.Refresh();
 
             EditorUtility.DisplayDialog("Combat Graybox Created",
-                "Created a local prototype scene. Move with WASD/arrows, jump with Space, dodge with Left Shift, guard with Left Ctrl, and attack with J. This is graybox gameplay, not final character art.",
+                "Created a local prototype scene. Move with WASD/arrows, jump with Space, dodge with Left Shift, guard with Left Ctrl, attack with J, and use training skill slots with 1-8. Skill data is placeholder graybox data, not official character skills.",
                 "OK");
         }
 
@@ -91,6 +100,54 @@ namespace SaintSeiya.Game.Editor
                 fighter.AddComponent<TrainingAttackController>();
             }
             return fighter;
+        }
+
+
+        private static SkillLoadoutDefinition CreateTrainingLoadout()
+        {
+            var skills = new SkillDefinition[SkillLoadoutDefinition.SlotCount];
+            for (int i = 0; i < skills.Length; i++)
+            {
+                string id = "training_skill_" + (i + 1).ToString("00");
+                string path = "Assets/Data/Prototype/Skills/" + id + ".asset";
+                SkillDefinition skill = AssetDatabase.LoadAssetAtPath<SkillDefinition>(path);
+                if (skill == null)
+                {
+                    skill = ScriptableObject.CreateInstance<SkillDefinition>();
+                    AssetDatabase.CreateAsset(skill, path);
+                }
+
+                var skillData = new SerializedObject(skill);
+                skillData.FindProperty("stableId").stringValue = id;
+                skillData.FindProperty("displayName").stringValue = "训练技能槽 " + (i + 1);
+                skillData.FindProperty("description").stringValue = "仅用于灰盒战斗验证的占位技能数据，不代表任何正式职业技能。";
+                skillData.FindProperty("damageKind").enumValueIndex = i % 2;
+                skillData.FindProperty("controlEffect").enumValueIndex = i == 7 ? 2 : (i == 3 ? 1 : 0);
+                skillData.FindProperty("basePower").floatValue = 1f + (i * 0.15f);
+                skillData.FindProperty("cooldownSeconds").floatValue = 0.8f + (i * 0.2f);
+                skillData.FindProperty("resourceCost").floatValue = 5f + (i * 2f);
+                skillData.ApplyModifiedPropertiesWithoutUndo();
+                skills[i] = skill;
+            }
+
+            const string loadoutPath = "Assets/Data/Prototype/TrainingLoadout.asset";
+            SkillLoadoutDefinition loadout = AssetDatabase.LoadAssetAtPath<SkillLoadoutDefinition>(loadoutPath);
+            if (loadout == null)
+            {
+                loadout = ScriptableObject.CreateInstance<SkillLoadoutDefinition>();
+                AssetDatabase.CreateAsset(loadout, loadoutPath);
+            }
+
+            var loadoutData = new SerializedObject(loadout);
+            SerializedProperty slots = loadoutData.FindProperty("slots");
+            slots.arraySize = SkillLoadoutDefinition.SlotCount;
+            for (int i = 0; i < skills.Length; i++)
+                slots.GetArrayElementAtIndex(i).objectReferenceValue = skills[i];
+            loadoutData.ApplyModifiedPropertiesWithoutUndo();
+
+            if (loadout.Validate().Count > 0)
+                throw new System.InvalidOperationException("Generated training loadout is invalid.");
+            return loadout;
         }
 
         private static Material CreateMaterial(string path, Color color)
