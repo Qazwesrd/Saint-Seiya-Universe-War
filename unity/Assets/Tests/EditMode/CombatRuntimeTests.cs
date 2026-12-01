@@ -77,6 +77,27 @@ namespace SaintSeiya.Game.Tests
         }
 
         [Test]
+        public void StrongerControlEffectIsNotOverwrittenByWeakerEffect()
+        {
+            var target = new CombatantRuntime("test_target", Stats());
+            target.ApplyControl(CombatControlState.Knockdown, 0.8f);
+            target.ApplyControl(CombatControlState.HitStun, 1.2f);
+            Assert.AreEqual(CombatControlState.Knockdown, target.ControlState);
+            target.Tick(0.9f);
+            Assert.AreEqual(CombatControlState.Normal, target.ControlState);
+        }
+
+        [Test]
+        public void StrongerControlEffectReplacesWeakerEffect()
+        {
+            var target = new CombatantRuntime("test_target", Stats());
+            target.ApplyControl(CombatControlState.HitStun, 0.8f);
+            target.ApplyControl(CombatControlState.Knockdown, 0.4f);
+            Assert.AreEqual(CombatControlState.Knockdown, target.ControlState);
+            Assert.AreEqual(0.8f, target.ControlTimeRemaining, 0.001f);
+        }
+
+        [Test]
         public void ResourceSpendingRejectsInsufficientAmount()
         {
             var target = new CombatantRuntime("test_target", Stats());
