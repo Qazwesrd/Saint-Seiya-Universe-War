@@ -105,9 +105,21 @@ namespace SaintSeiya.Game.Combat
         public void ApplyControl(CombatControlState state, float durationSeconds)
         {
             if (IsDead || state == CombatControlState.Normal || durationSeconds <= 0f) return;
-            if (ControlState == CombatControlState.Normal || ControlPriority(state) >= ControlPriority(ControlState))
+            int incomingPriority = ControlPriority(state);
+            int currentPriority = ControlPriority(ControlState);
+            if (ControlState == CombatControlState.Normal)
+            {
                 ControlState = state;
-            ControlTimeRemaining = Mathf.Max(ControlTimeRemaining, durationSeconds);
+                ControlTimeRemaining = durationSeconds;
+            }
+            else if (incomingPriority > currentPriority)
+            {
+                ControlState = state;
+                ControlTimeRemaining = Mathf.Max(ControlTimeRemaining, durationSeconds);
+            }
+            else if (incomingPriority == currentPriority)
+                ControlTimeRemaining = Mathf.Max(ControlTimeRemaining, durationSeconds);
+
             IsGuarding = false;
         }
 

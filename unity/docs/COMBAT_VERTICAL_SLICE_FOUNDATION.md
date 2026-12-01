@@ -4,6 +4,7 @@
 
 - `Assets/Scripts/Combat/CombatRuntime.cs`：物理、魔法、真实伤害；生命、小宇宙、体力、防御、格挡、死亡；受击硬直、击倒、浮空、破防状态计时。
 - `Assets/Scripts/Combat/CombatHitResolver.cs`：统一命中结算入口。校验攻击者/目标有效性，统一执行防御、格挡、暴击和控制效果；普攻、技能和训练敌人攻击共用此管线。
+- `CombatRuntime.ApplyControl`：控制效果按优先级覆盖；弱控制不会覆盖或延长更强控制，同级控制可刷新持续时间。
 - `Assets/Scripts/Combat/SideViewCharacterMotor.cs`：横版 3D 平面移动、跳跃、闪避、格挡；内置键盘/手柄输入，公开触屏输入桥接方法。
 - `Assets/Scripts/Combat/CombatantRuntimeBehaviour.cs`：将纯运行时战斗状态绑定到 Unity GameObject。
 - `Assets/Scripts/Combat/TrainingAttackController.cs`：灰盒近战命中检测、统一伤害结算和触屏普攻入口。

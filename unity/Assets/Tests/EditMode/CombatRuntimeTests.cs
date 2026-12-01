@@ -77,7 +77,7 @@ namespace SaintSeiya.Game.Tests
         }
 
         [Test]
-        public void StrongerControlEffectIsNotOverwrittenByWeakerEffect()
+        public void WeakerControlDoesNotReplaceOrExtendStrongerControl()
         {
             var target = new CombatantRuntime("test_target", Stats());
             target.ApplyControl(CombatControlState.Knockdown, 0.8f);
