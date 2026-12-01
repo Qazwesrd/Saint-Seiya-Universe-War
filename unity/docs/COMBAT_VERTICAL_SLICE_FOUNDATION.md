@@ -11,6 +11,7 @@
 - Assets/Scripts/Combat/SideViewCharacterMotor.cs：横版 3D 平面移动、跳跃、闪避、格挡；内置键盘/手柄输入，公开触屏输入桥接方法。
 - Assets/Scripts/Combat/CombatantRuntimeBehaviour.cs：将纯运行时战斗状态绑定到 Unity GameObject。
 - Assets/Scripts/Combat/TrainingAttackController.cs：灰盒近战命中检测和训练假人伤害反馈，并公开触屏普攻入口。
+- Assets/Scripts/Combat/TrainingDummyAI.cs：训练敌人追击、面向目标、攻击前摇、冷却和近战命中。
 - Assets/Editor/CombatGrayboxSceneBuilder.cs：Unity 菜单生成训练场景、玩家、假人、地面、相机、测试材质和 8 个占位训练技能资产。
 - Assets/Scripts/Skills/SkillSlotRuntime.cs：单技能槽冷却与小宇宙扣除；拦截资源不足、死亡/受控角色、冷却中和 ID 不匹配的释放请求。
 - Assets/Scripts/Skills/CombatSkillController.cs：8 槽技能按键触发、冷却推进、资源消耗、物理/魔法伤害和控制效果应用。
@@ -38,6 +39,6 @@
 
 1. 加入自动化 EditMode 测试：防御减伤、真实伤害、暴击、格挡、死亡边界、资源不足、冷却和异常输入。
 2. 建立统一 CombatAction 命中结算管线，避免伤害计算重复扣防。
-3. 实现横版角色移动、跳跃/闪避/格挡输入适配层。
+3. 实现横版角色移动、跳跃/闪避/格挡输入适配层。\n4. 加入训练敌人追击与可读的攻击前摇，验证玩家闪避/格挡反馈。
 4. 实现 8 槽技能配置与自建连招数据结构。
 5. 构建灰盒战斗场景，使用原创临时几何体，不冒充正式角色模型。
