@@ -57,14 +57,14 @@ namespace SaintSeiya.Game.Combat
             ControlState = CombatControlState.Normal;
         }
 
-        public int ReceiveDamage(int rawDamage, DamageKind kind, bool isCritical = false)
+        public int ReceiveDamage(int rawDamage, DamageKind kind, bool isCritical = false, float criticalMultiplier = 1.5f)
         {
             if (IsDead || rawDamage <= 0) return 0;
             int defense = kind == DamageKind.Physical ? Stats.physicalDefense
                 : kind == DamageKind.Magical ? Stats.magicalDefense : 0;
             float guardMultiplier = IsGuarding ? 0.35f : 1f;
-            float criticalMultiplier = isCritical ? 1.5f : 1f;
-            int finalDamage = Mathf.Max(1, Mathf.RoundToInt(Mathf.Max(0, rawDamage - defense) * guardMultiplier * criticalMultiplier));
+            float criticalScale = isCritical ? Mathf.Max(1f, criticalMultiplier) : 1f;
+            int finalDamage = Mathf.Max(1, Mathf.RoundToInt(Mathf.Max(0, rawDamage - defense) * guardMultiplier * criticalScale));
             int applied = Mathf.Min(Health, finalDamage);
             Health -= applied;
             return applied;

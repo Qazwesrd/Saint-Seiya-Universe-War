@@ -33,6 +33,7 @@ namespace SaintSeiya.Game.Combat
         public void SetTarget(Transform value)
         {
             target = value;
+            CancelPendingAttack();
         }
 
         private void Update()
@@ -41,8 +42,17 @@ namespace SaintSeiya.Game.Combat
             if (delta <= 0f || controller == null || owner == null || owner.Runtime == null)
                 return;
 
+            if (owner.Runtime.IsDead)
+            {
+                CancelPendingAttack();
+                return;
+            }
+
             attackCooldownRemaining = Mathf.Max(0f, attackCooldownRemaining - delta);
-            if (attackPending)
+            bool canAct = owner.Runtime.ControlState == CombatControlState.Normal;
+            if (!canAct)
+                CancelPendingAttack();
+            else if (attackPending)
             {
                 attackWindupRemaining = Mathf.Max(0f, attackWindupRemaining - delta);
                 if (attackWindupRemaining <= 0f)
@@ -52,9 +62,13 @@ namespace SaintSeiya.Game.Combat
                 }
             }
 
-            bool canAct = !owner.Runtime.IsDead && owner.Runtime.ControlState == CombatControlState.Normal;
             float horizontal = 0f;
-            if (canAct && target != null)
+            CombatantRuntimeBehaviour targetCombatant = target == null
+                ? null : target.GetComponent<CombatantRuntimeBehaviour>();
+            bool targetIsValid = targetCombatant != null && targetCombatant.Runtime != null
+                && !targetCombatant.Runtime.IsDead;
+
+            if (canAct && targetIsValid)
             {
                 float dx = target.position.x - transform.position.x;
                 float distance = Mathf.Abs(dx);
@@ -68,7 +82,11 @@ namespace SaintSeiya.Game.Combat
                     else if (distance <= attackRange && attackCooldownRemaining <= 0f && !attackPending)
                         BeginAttack();
                 }
+                else
+                    CancelPendingAttack();
             }
+            else
+                CancelPendingAttack();
 
             if (controller.isGrounded && verticalVelocity < 0f)
                 verticalVelocity = -2f;
@@ -81,6 +99,12 @@ namespace SaintSeiya.Game.Combat
             attackPending = true;
             attackWindupRemaining = attackWindup;
             attackCooldownRemaining = attackCooldown;
+        }
+
+        private void CancelPendingAttack()
+        {
+            attackPending = false;
+            attackWindupRemaining = 0f;
         }
 
         private void ResolveAttack()
@@ -98,9 +122,8 @@ namespace SaintSeiya.Game.Combat
                     continue;
 
                 int rawDamage = Mathf.Max(1, Mathf.RoundToInt(attackDamage));
-                int applied = victim.ReceiveDamage(rawDamage, DamageKind.Physical);
-                if (applied > 0)
-                    victim.ApplyControl(CombatControlState.HitStun, hitStunSeconds);
+                CombatHitResolver.ApplyRaw(owner.Runtime, victim.Runtime, rawDamage,
+                    DamageKind.Physical, false, CombatControlState.HitStun, hitStunSeconds);
                 return;
             }
         }

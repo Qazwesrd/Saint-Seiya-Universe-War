@@ -18,6 +18,7 @@ namespace SaintSeiya.Game.Skills
         [SerializeField, Min(0f)] private float hitHeight = 0.9f;
         [SerializeField, Range(0f, 1f)] private float criticalChance;
         [SerializeField, Min(1f)] private float criticalMultiplier = 1.5f;
+        [SerializeField, Min(0f)] private float controlDurationSeconds = 0.35f;
 
         private readonly SkillSlotRuntime[] slots = new SkillSlotRuntime[SkillLoadoutDefinition.SlotCount];
         private CombatantRuntimeBehaviour owner;
@@ -87,18 +88,12 @@ namespace SaintSeiya.Game.Skills
 
                 DamageKind damageKind = skill.DamageKind == SkillDamageKind.Magical
                     ? DamageKind.Magical : DamageKind.Physical;
-                int rawDamage = DamageResolver.CalculateRaw(owner.Runtime.Stats, damageKind, skill.BasePower);
                 bool critical = random.NextDouble() < criticalChance;
-                if (critical)
-                    rawDamage = Mathf.Max(1, Mathf.RoundToInt(rawDamage * criticalMultiplier));
-                int applied = target.ReceiveDamage(rawDamage, damageKind);
+                CombatControlState control = ToControlState(skill.ControlEffect);
+                int applied = CombatHitResolver.ApplyScaled(owner.Runtime, target.Runtime, damageKind,
+                    skill.BasePower, critical, control, controlDurationSeconds, criticalMultiplier);
                 if (applied > 0)
-                {
-                    CombatControlState control = ToControlState(skill.ControlEffect);
-                    if (control != CombatControlState.Normal)
-                        target.ApplyControl(control, 0.35f);
                     SkillHit?.Invoke(slotIndex, skill, applied);
-                }
                 return;
             }
         }

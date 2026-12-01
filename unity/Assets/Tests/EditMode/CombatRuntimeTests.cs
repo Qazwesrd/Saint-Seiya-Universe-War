@@ -98,6 +98,34 @@ namespace SaintSeiya.Game.Tests
         }
 
         [Test]
+        public void SharedHitResolverAppliesDefenseCriticalAndControlInOnePass()
+        {
+            var attacker = new CombatantRuntime("attacker", Stats());
+            var target = new CombatantRuntime("target", Stats());
+
+            int applied = CombatHitResolver.ApplyRaw(attacker, target, 20, DamageKind.Physical,
+                true, CombatControlState.HitStun, 0.4f, 1.5f);
+
+            Assert.AreEqual(22, applied);
+            Assert.AreEqual(78, target.Health);
+            Assert.AreEqual(CombatControlState.HitStun, target.ControlState);
+        }
+
+        [Test]
+        public void SharedHitResolverRejectsSelfHitsAndDeadAttackers()
+        {
+            var attacker = new CombatantRuntime("attacker", Stats());
+            Assert.AreEqual(0, CombatHitResolver.ApplyRaw(attacker, attacker, 20,
+                DamageKind.True, false, CombatControlState.Normal, 0f));
+
+            var target = new CombatantRuntime("target", Stats());
+            attacker.ReceiveDamage(100, DamageKind.True);
+            Assert.AreEqual(0, CombatHitResolver.ApplyRaw(attacker, target, 20,
+                DamageKind.True, false, CombatControlState.Normal, 0f));
+            Assert.AreEqual(100, target.Health);
+        }
+
+        [Test]
         public void ResourceSpendingRejectsInsufficientAmount()
         {
             var target = new CombatantRuntime("test_target", Stats());

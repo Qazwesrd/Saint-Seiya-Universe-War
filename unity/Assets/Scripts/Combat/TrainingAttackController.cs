@@ -46,9 +46,8 @@ namespace SaintSeiya.Game.Combat
                     continue;
 
                 int rawDamage = DamageResolver.CalculateRaw(owner.Runtime.Stats, DamageKind.Physical, 1f);
-                int applied = target.ReceiveDamage(rawDamage, DamageKind.Physical);
-                if (applied > 0)
-                    target.ApplyControl(CombatControlState.HitStun, hitStunSeconds);
+                int applied = CombatHitResolver.ApplyRaw(owner.Runtime, target.Runtime, rawDamage,
+                    DamageKind.Physical, false, CombatControlState.HitStun, hitStunSeconds);
                 return applied > 0;
             }
             return false;

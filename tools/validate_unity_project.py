@@ -58,6 +58,7 @@ def main() -> None:
 
     required = [
         "Assets/Scripts/Combat/CombatRuntime.cs",
+        "Assets/Scripts/Combat/CombatHitResolver.cs",
         "Assets/Scripts/Combat/SideViewCharacterMotor.cs",
         "Assets/Scripts/Combat/CombatantRuntimeBehaviour.cs",
         "Assets/Scripts/Combat/TrainingAttackController.cs",
@@ -81,6 +82,16 @@ def main() -> None:
     loadout = (UNITY / "Assets/Scripts/Skills/SkillLoadoutDefinition.cs").read_text(encoding="utf-8")
     if "SlotCount = 8" not in loadout:
         fail("Skill loadout must preserve the eight-slot v1.4 design.")
+
+    hit_sources = [
+        "Assets/Scripts/Combat/TrainingAttackController.cs",
+        "Assets/Scripts/Combat/TrainingDummyAI.cs",
+        "Assets/Scripts/Skills/CombatSkillController.cs",
+    ]
+    for relative_path in hit_sources:
+        source = (UNITY / relative_path).read_text(encoding="utf-8")
+        if "CombatHitResolver.Apply" not in source:
+            fail(f"{relative_path} must use the shared CombatHitResolver pipeline.")
 
     print("Unity project structure validation passed.")
     print("Pinned editor: 6000.0.86f1; URP 17.0.4; Input System 1.14.2.")
