@@ -28,6 +28,8 @@ namespace SaintSeiya.Game.Combat
                 TryAttack();
         }
 
+        public void TouchAttack() => TryAttack();
+
         public bool TryAttack()
         {
             if (owner == null || owner.Runtime == null || owner.Runtime.IsDead
