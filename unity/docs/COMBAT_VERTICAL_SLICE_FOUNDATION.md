@@ -5,9 +5,12 @@
 - Assets/Scripts/Save/LocalSaveService.cs：离线多槽 JSON 保存、槽位 ID 安全校验、旧档备份和主档损坏回退。
 - Assets/Tests/EditMode/CombatRuntimeTests.cs：战斗伤害、格挡、死亡、控制状态和资源测试。
 - Assets/Tests/EditMode/LocalSaveServiceTests.cs：存档往返、路径穿越拦截、未知槽位和备份恢复测试。
+- Assets/Tests/EditMode/SkillRuntimeTests.cs：技能槽资源/冷却与连招顺序/超时测试。
 
 - Assets/Scripts/Combat/CombatRuntime.cs：物理、魔法、真实伤害类型；生命、小宇宙、体力、防御、格挡、死亡；受击硬直、击倒、浮空、破防状态计时。
 - Assets/Scripts/Skills/SkillSlotRuntime.cs：单技能槽冷却与小宇宙扣除；拦截资源不足、死亡角色、冷却中和 ID 不匹配的释放请求。
+- Assets/Scripts/Skills/SkillLoadoutDefinition.cs：固定 8 槽技能配置与重复技能 ID 校验。
+- Assets/Scripts/Skills/ComboSequenceDefinition.cs：玩家自建连招序列、输入窗口、步骤顺序校验与超时重置。
 
 ## 已有数据定义
 
@@ -24,7 +27,7 @@
 
 ## 当前验证状态
 
-测试代码已加入 Unity EditMode 测试程序集，但尚未在 Unity Editor/Batchmode 中执行。此处只能确认代码已提交，不能报告测试通过或 Android 构建成功。
+测试代码已加入 Unity EditMode 测试程序集，但尚未在 Unity Editor/Batchmode 中执行。此处只能确认代码已提交，不能报告测试通过或 Android 构建成功。连招编辑 UI、输入映射、动画取消窗口和实际命中仍未实现。
 
 ## 后续工作
 
