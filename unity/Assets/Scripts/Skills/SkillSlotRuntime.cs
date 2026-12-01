@@ -20,7 +20,8 @@ namespace SaintSeiya.Game.Skills
 
         public bool TryStart(SkillDefinition skill, CombatantRuntime owner)
         {
-            if (skill == null || owner == null || owner.IsDead || !IsReady)
+            if (skill == null || owner == null || owner.IsDead
+                || owner.ControlState != CombatControlState.Normal || !IsReady)
                 return false;
             if (!string.Equals(SkillId, skill.StableId, StringComparison.Ordinal))
                 return false;
